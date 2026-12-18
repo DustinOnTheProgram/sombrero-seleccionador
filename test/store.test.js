@@ -51,7 +51,8 @@ test("KidStore", async (t) => {
       id: crypto.randomUUID(),
       latitude: -0.12345,
       longitude: -78.456,
-      accuracy: 4,
+      accuracy: 4.25,
+      version: 2,
     };
     assert.equal((await post("/api/location", v)).status, 400);
     v.consent = true;
@@ -59,8 +60,8 @@ test("KidStore", async (t) => {
       assert.equal((await post("/api/location", v)).status, 204);
     const rows = await (await fetch(url + "/admin/visits", { headers })).json();
     assert.equal(rows.length, 1);
-    assert.equal(+rows[0].latitude, -0.12);
-    assert.equal(rows[0].accuracy, 800);
+    assert.equal(+rows[0].latitude, v.latitude);
+    assert.equal(rows[0].accuracy, v.accuracy);
     await query("UPDATE visits SET recorded=now()-interval '31 days'");
     await purge();
     assert.equal((await query("SELECT * FROM visits")).length, 0);
@@ -156,6 +157,10 @@ test("KidStore", async (t) => {
         await page.reload();
         await page.click("#geo");
         await page.waitForSelector("text=Código de tu visita");
+        assert.equal(
+          (await query("SELECT latitude FROM visits"))[0].latitude,
+          1.23456,
+        );
         await page.reload();
         await page.waitForSelector("#grid section");
         assert.equal(await page.isVisible("#locationPrompt"), false);

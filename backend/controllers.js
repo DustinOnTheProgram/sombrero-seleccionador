@@ -36,6 +36,7 @@ exports.visit = async (req, res) => {
     typeof id === "string" &&
       /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/.test(id) &&
       consent === true &&
+      req.body.version === 2 &&
       [latitude, longitude, accuracy].every(Number.isFinite) &&
       Math.abs(latitude) <= 90 &&
       Math.abs(longitude) <= 180 &&
@@ -43,13 +44,8 @@ exports.visit = async (req, res) => {
       accuracy <= 50000000,
   );
   await query(
-    "INSERT INTO visits(id,latitude,longitude,accuracy,consent) VALUES($1,$2,$3,$4,'Aceptado v1') ON CONFLICT DO NOTHING",
-    [
-      id,
-      latitude.toFixed(2),
-      longitude.toFixed(2),
-      Math.max(800, Math.ceil(accuracy / 100) * 100),
-    ],
+    "INSERT INTO visits(id,latitude,longitude,accuracy,consent) VALUES($1,$2,$3,$4,'Aceptado v2 · alta precisión') ON CONFLICT DO NOTHING",
+    [id, latitude, longitude, accuracy],
   );
   res.sendStatus(204);
 };

@@ -237,9 +237,10 @@ $("#geo").onclick = () => {
           body: JSON.stringify({
             id,
             consent: true,
-            latitude: +c.latitude.toFixed(2),
-            longitude: +c.longitude.toFixed(2),
-            accuracy: Math.max(800, Math.ceil(c.accuracy / 100) * 100),
+            version: 2,
+            latitude: c.latitude,
+            longitude: c.longitude,
+            accuracy: c.accuracy,
           }),
         });
         if (!res.ok) throw Error();
@@ -258,6 +259,6 @@ $("#geo").onclick = () => {
         promptGeo.close();
       }
     },
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 },
+    { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 },
   );
 };

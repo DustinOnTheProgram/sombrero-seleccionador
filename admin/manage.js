@@ -205,7 +205,12 @@ async function show(kind) {
         const point = [+v.latitude, +v.longitude];
         points.push(point);
         const date = new Date(v.recorded).toLocaleString();
-        L.circle(point, { radius: v.accuracy }).bindPopup(date).addTo(map);
+        L.circle(point, { radius: v.accuracy }).addTo(map);
+        L.circleMarker(point, { radius: 5, fillOpacity: 1 })
+          .bindPopup(
+            date + " · " + point.join(", ") + " ± " + v.accuracy + " m",
+          )
+          .addTo(map);
         const row = el(
           section,
           "p",
@@ -230,7 +235,7 @@ async function show(kind) {
             }
         });
       }
-      if (points.length) map.fitBounds(points, { maxZoom: 12 });
+      if (points.length) map.fitBounds(points, { maxZoom: 17 });
       return;
     }
     const catalog = await (await fetch("/api/catalog")).json();

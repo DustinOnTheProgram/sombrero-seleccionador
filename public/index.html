@@ -17,7 +17,7 @@
     content="¡Un mundo de diversión comienza aquí!"
   /><meta property="og:image" content="/0.webp" />
   <link rel="stylesheet" href="/style.css" />
-  <script defer src="/app.js"></script>
+  <script defer src="/app.js?v=2"></script>
   <header>
     <nav>
       <a class="logo" href="/">Kid<span>Store</span></a
@@ -91,14 +91,16 @@
       <h2 id="geoTitle">¿Nos compartes tu ubicación?</h2>
       <p>
         Usaremos tu ubicación únicamente para analizar de dónde vienen las
-        visitas.
+        visitas. Si aceptas, guardaremos una lectura con la máxima precisión
+        disponible y su margen de error durante 30 días. Es opcional. Puedes
+        tocar fuera del aviso para continuar sin compartir.
       </p>
       <p>
         <a href="/privacidad.html" target="_blank" rel="noopener"
           >Política de privacidad</a
         >
       </p>
-      <button id="geo">Acepto compartir mi ubicación</button>
+      <button id="geo">Acepto compartir mi ubicación precisa</button>
 
       <p role="status" id="notice"></p>
     </dialog>

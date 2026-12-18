@@ -78,6 +78,14 @@ async function init() {
   await query(
     "CREATE TABLE IF NOT EXISTS visits(id uuid primary key, latitude numeric(5,2), longitude numeric(5,2), accuracy integer, recorded timestamptz default now(), consent text not null)",
   );
+  // Migrate the original rounded fields once, preserving legacy consent records.
+  const legacy = await query(
+    "SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='visits' AND column_name='latitude' AND data_type='numeric'",
+  );
+  if (legacy.length)
+    await query(
+      "ALTER TABLE visits ALTER COLUMN latitude TYPE double precision, ALTER COLUMN longitude TYPE double precision, ALTER COLUMN accuracy TYPE double precision",
+    );
   await query("CREATE INDEX IF NOT EXISTS recent ON visits(recorded)");
   await purge();
 }
