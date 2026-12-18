@@ -138,6 +138,12 @@ test("KidStore", async (t) => {
           );
         }
         assert.equal(await page.isVisible("#locationPrompt"), true);
+        assert.equal(
+          await page.locator("#locationPrompt").evaluate(
+            (el) => getComputedStyle(el, "::backdrop").backdropFilter,
+          ),
+          "blur(10px)",
+        );
         await page.mouse.click(5, 5);
         assert.equal(await page.isVisible("#locationPrompt"), false);
         assert.equal((await query("SELECT * FROM visits")).length, 0);
