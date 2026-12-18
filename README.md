@@ -46,7 +46,7 @@ Las pruebas usan PostgreSQL embebido en memoria. La opción UI_TEST requiere Mic
 
 ## Render
 
-Publica los cambios en tu repositorio y crea un Blueprint desde render.yaml. Revisa costes del plan PostgreSQL antes de aceptar. Configura ADMIN_HASH como secreto. La conexión interna DATABASE_URL proviene de la base gestionada. Como alternativa configura un servicio Node con npm ci --omit=dev y npm start, NODE_ENV=production, ADMIN_HASH y la cadena segura de Neon con TLS. Para dominio propio define SITE_URL con el origen HTTPS. Sin dominio personalizado se usa RENDER_EXTERNAL_URL.
+Publica los cambios en tu repositorio y crea un Blueprint desde render.yaml. Revisa costes del plan PostgreSQL antes de aceptar. El Blueprint usa el plan gratuito de prueba de PostgreSQL que caduca a los 30 días. Exporta o migra antes de la caducidad. Render genera ADMIN_PASSWORD en Environment y el servidor calcula su hash al iniciar. ADMIN_HASH tiene prioridad si se configura. La conexión interna DATABASE_URL proviene de la base gestionada. Como alternativa configura un servicio Node con npm ci --omit=dev y npm start, NODE_ENV=production, ADMIN_HASH y la cadena segura de Neon con TLS. Para dominio propio define SITE_URL con el origen HTTPS. Sin dominio personalizado se usa RENDER_EXTERNAL_URL.
 
 Comprueba /api/catalog, /admin/, /sitemap.xml, /robots.txt, los enlaces comerciales y las teselas del mapa. Verifica que las ediciones sobreviven a un reinicio. Habilita copias de seguridad. No uses el disco efímero para datos. El plan y las variables deben verificarse en la cuenta de destino.
 
