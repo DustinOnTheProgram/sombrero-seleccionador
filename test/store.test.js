@@ -163,9 +163,20 @@ test("KidStore", async (t) => {
         );
         await page.reload();
         await page.waitForSelector("#grid section");
-        assert.equal(await page.isVisible("#locationPrompt"), false);
-        await page.click("#openGeo");
-        assert.equal(await page.isVisible("#geo"), false);
+        assert.equal(await page.isVisible("#locationPrompt"), true);
+        await page
+          .context()
+          .setGeolocation({ latitude: 2.34567, longitude: 3.45678 });
+        assert.equal(
+          (await query("SELECT latitude FROM visits"))[0].latitude,
+          1.23456,
+        );
+        await page.click("#geo");
+        await page.waitForSelector("text=Código de tu visita");
+        assert.equal(
+          (await query("SELECT latitude FROM visits"))[0].latitude,
+          2.34567,
+        );
         assert.equal((await query("SELECT * FROM visits")).length, 1);
         await page.goto(url + "/admin/");
         await page.click("text=Estadísticas geográficas");

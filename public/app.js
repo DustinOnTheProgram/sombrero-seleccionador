@@ -194,29 +194,23 @@ promptGeo.addEventListener("click", (event) => {
 promptGeo.addEventListener("close", () => {
   if ($("#geo").disabled && !sending) cancel();
 });
-function alreadyShared() {
-  try {
-    if (localStorage.getItem("kidShared") !== "yes") return false;
-    sent = true;
-    $("#geo").hidden = true;
-    const [day, id] = localStorage.getItem("kidVisit")?.split("/") || [];
-    if (id && Date.now() - Date.parse(day) < 30 * 86400000)
-      note("Código de tu visita para solicitar borrado: " + id);
-    else {
-      localStorage.removeItem("kidVisit");
-      note("Ya compartiste tu ubicación. No se solicitará de nuevo.");
-    }
-    return true;
-  } catch {
-    return sent;
-  }
+function requestOnEntry() {
+  attempt++;
+  sent = false;
+  sending = false;
+  $("#geo").hidden = $("#geo").disabled = false;
+  note("");
+  if (!promptGeo.open) promptGeo.showModal();
 }
-if (!alreadyShared()) promptGeo.showModal();
+requestOnEntry();
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) requestOnEntry();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && $("#geo").disabled && !sending) cancel();
 });
 $("#geo").onclick = () => {
-  if (sent || sending || alreadyShared()) return;
+  if (sent || sending || $("#geo").disabled) return;
   if (document.hidden || !navigator.geolocation || !crypto.randomUUID)
     return note("Ubicación no disponible.");
   const current = ++attempt;
@@ -244,13 +238,16 @@ $("#geo").onclick = () => {
           }),
         });
         if (!res.ok) throw Error();
-        localStorage.setItem("kidShared", "yes");
-        alreadyShared();
+        if (current !== attempt) return;
+        sent = true;
+        $("#geo").hidden = true;
+        note("Código de tu visita para solicitar borrado: " + id);
       } catch {
+        if (current !== attempt) return;
         note("No se pudo confirmar el registro.");
         $("#geo").disabled = false;
       } finally {
-        sending = false;
+        if (current === attempt) sending = false;
       }
     },
     () => {

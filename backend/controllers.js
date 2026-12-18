@@ -44,7 +44,7 @@ exports.visit = async (req, res) => {
       accuracy <= 50000000,
   );
   await query(
-    "INSERT INTO visits(id,latitude,longitude,accuracy,consent) VALUES($1,$2,$3,$4,'Aceptado v2 · alta precisión') ON CONFLICT DO NOTHING",
+    "INSERT INTO visits(id,latitude,longitude,accuracy,consent) VALUES($1,$2,$3,$4,'Aceptado v2 · alta precisión') ON CONFLICT (id) DO UPDATE SET latitude=EXCLUDED.latitude, longitude=EXCLUDED.longitude, accuracy=EXCLUDED.accuracy, recorded=EXCLUDED.recorded, consent=EXCLUDED.consent",
     [id, latitude, longitude, accuracy],
   );
   res.sendStatus(204);

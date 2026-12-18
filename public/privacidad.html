@@ -18,11 +18,11 @@
       Guardamos en PostgreSQL un ID aleatorio, las coordenadas sin redondear que
       devuelve el dispositivo al solicitar alta precisión, su margen de error en
       metros, hora y aceptación. Usamos un identificador diario local para
-      evitar duplicados. Tras el envío guardamos en este navegador una marca sin
-      coordenadas para no volver a pedir la ubicación hasta que borres los datos
-      del sitio. Solo administración puede consultar y borrar registros. Se
-      ocultan a los 30 días y se purgan en la siguiente limpieza horaria o al
-      iniciar el servidor.
+      evitar duplicados. En cada entrada puedes aceptar o cerrar el aviso. Si
+      vuelves a aceptar el mismo día UTC, la nueva ubicación sustituye la
+      anterior en el registro de ese navegador. Solo administración puede
+      consultar y borrar registros. Se ocultan a los 30 días y se purgan en la
+      siguiente limpieza horaria o al iniciar el servidor.
     </p>
     <p>
       Para retirar el consentimiento y solicitar el borrado anticipado presenta
