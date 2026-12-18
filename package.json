@@ -1,18 +1,29 @@
 {
-  "name": "sombrero-seleccionador",
+  "name": "kidstore",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@fontsource/nunito": "^5.3.1",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "nodemailer": "^10.0.9"
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "leaflet": "^1.9.4",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
   }
 }

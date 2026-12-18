@@ -1,148 +1,39 @@
+const { port, prod } = require("./backend/config");
+const { init, purge } = require("./backend/model");
 const express = require("express");
-const nodemailer = require("nodemailer");
-const path = require("path");
-require("dotenv").config();
-
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-// Permitir recibir datos JSON
-app.use(express.json());
-
-// Servir los archivos de la carpeta public
-app.use(express.static(path.join(__dirname, "public")));
-
-// =========================================
-// CONFIGURACIÓN DEL SERVICIO DE CORREO
-// =========================================
-
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD
-    }
-});
-
-// =========================================
-// RUTA PARA RECIBIR UBICACIÓN + CASA
-// =========================================
-
-app.post("/api/location", async (req, res) => {
-
-    try {
-
-        const {
-            latitude,
-            longitude,
-            accuracy,
-            house
-        } = req.body;
-
-        // =========================================
-        // VALIDAR DATOS RECIBIDOS
-        // =========================================
-
-        if (
-            typeof latitude !== "number" ||
-            typeof longitude !== "number" ||
-            typeof house !== "string" ||
-            house.trim() === ""
-        ) {
-
-            return res.status(400).json({
-                success: false,
-                message: "Los datos recibidos no son válidos."
-            });
-        }
-
-        // =========================================
-        // MOSTRAR INFORMACIÓN EN CONSOLA
-        // =========================================
-
-        console.log("=================================");
-        console.log("Nueva participación");
-        console.log("Casa:", house);
-        console.log("Latitud:", latitude);
-        console.log("Longitud:", longitude);
-        console.log("Precisión:", accuracy, "metros");
-        console.log("=================================");
-
-        // =========================================
-        // ENVIAR CORREO
-        // =========================================
-
-        await transporter.sendMail({
-
-            from: process.env.EMAIL_USER,
-
-            to: process.env.EMAIL_TO,
-
-            subject: `Sombrero Seleccionador - ${house}`,
-
-            text: `
-Nueva participación en el Sombrero Seleccionador.
-
-=================================
-CASA DE HOGWARTS
-=================================
-
-${house}
-
-
-=================================
-UBICACIÓN
-=================================
-
-Latitud:
-${latitude}
-
-Longitud:
-${longitude}
-
-Precisión aproximada:
-${accuracy} metros
-
-
-=================================
-VER UBICACIÓN
-=================================
-
-https://www.google.com/maps?q=${latitude},${longitude}
-`
-        });
-
-        console.log("Correo enviado correctamente.");
-
-        // =========================================
-        // RESPUESTA AL NAVEGADOR
-        // =========================================
-
-        res.json({
-            success: true,
-            message: "Ubicación y resultado enviados correctamente."
-        });
-
-    } catch (error) {
-
-        console.error("Error:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Ocurrió un error al procesar la información."
-        });
-    }
-});
-
-// =========================================
-// INICIAR SERVIDOR
-// =========================================
-
-app.listen(PORT, "0.0.0.0", () => {
-
-    console.log("=================================");
-    console.log("Sombrero Seleccionador");
-    console.log(`Servidor: http://localhost:${PORT}`);
-    console.log("=================================");
-
-});
+if (process.env.RENDER) app.set("trust proxy", 1);
+app.use(
+  require("helmet")({
+    contentSecurityPolicy: {
+      directives: {
+        "img-src": ["'self'", "data:", "https://tile.openstreetmap.org"],
+        "upgrade-insecure-requests": prod ? [] : null,
+      },
+    },
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+  }),
+);
+app.use(require("./backend/routes"));
+app.use("/fonts", express.static("node_modules/@fontsource/nunito/files"));
+app.use("/leaflet", express.static("node_modules/leaflet/dist"));
+app.use(express.static("public"));
+app.use((err, req, res, next) =>
+  res.sendStatus([400, 413, 415].includes(err.status) ? err.status : 500),
+);
+if (require.main === module)
+  init()
+    .then(() => {
+      setInterval(
+        () => purge().catch(() => console.error("Error de limpieza")),
+        3600000,
+      ).unref();
+      app.listen(port, prod ? "0.0.0.0" : "127.0.0.1", () =>
+        console.log("KidStore en puerto " + port),
+      );
+    })
+    .catch(() => {
+      console.error("No se pudo iniciar PostgreSQL");
+      process.exit(1);
+    });
+module.exports = app;
