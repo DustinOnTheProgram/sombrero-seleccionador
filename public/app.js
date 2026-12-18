@@ -191,9 +191,7 @@ promptGeo.addEventListener("click", (event) => {
   )
     promptGeo.close();
 });
-promptGeo.addEventListener("close", () => {
-  if ($("#geo").disabled && !sending) cancel();
-});
+
 function requestOnEntry() {
   attempt++;
   sent = false;
@@ -211,6 +209,7 @@ document.addEventListener("visibilitychange", () => {
 });
 $("#geo").onclick = () => {
   if (sent || sending || $("#geo").disabled) return;
+  promptGeo.close();
   if (document.hidden || !navigator.geolocation || !crypto.randomUUID)
     return note("Ubicación no disponible.");
   const current = ++attempt;
@@ -218,7 +217,7 @@ $("#geo").onclick = () => {
   note("Esperando permiso…");
   navigator.geolocation.getCurrentPosition(
     async ({ coords: c }) => {
-      if (document.hidden || !promptGeo.open || attempt !== current) return;
+      if (document.hidden || attempt !== current) return;
       sending = true;
       try {
         const day = new Date().toISOString().slice(0, 10);

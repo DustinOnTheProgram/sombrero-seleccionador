@@ -156,7 +156,15 @@ test("KidStore", async (t) => {
         await page.keyboard.press("Escape");
         await page.reload();
         await page.click("#geo");
+        assert.equal(await page.isVisible("#locationPrompt"), false);
+        await page
+          .locator("#notice")
+          .filter({ hasText: "Código de tu visita" })
+          .waitFor({ state: "attached" });
+        assert.equal(await page.isVisible("#notice"), false);
+        await page.click("#openGeo");
         await page.waitForSelector("text=Código de tu visita");
+        await page.keyboard.press("Escape");
         assert.equal(
           (await query("SELECT latitude FROM visits"))[0].latitude,
           1.23456,
@@ -172,7 +180,15 @@ test("KidStore", async (t) => {
           1.23456,
         );
         await page.click("#geo");
+        assert.equal(await page.isVisible("#locationPrompt"), false);
+        await page
+          .locator("#notice")
+          .filter({ hasText: "Código de tu visita" })
+          .waitFor({ state: "attached" });
+        assert.equal(await page.isVisible("#notice"), false);
+        await page.click("#openGeo");
         await page.waitForSelector("text=Código de tu visita");
+        await page.keyboard.press("Escape");
         assert.equal(
           (await query("SELECT latitude FROM visits"))[0].latitude,
           2.34567,
